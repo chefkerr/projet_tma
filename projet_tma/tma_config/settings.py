@@ -19,7 +19,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Surchargeable par la variable d'environnement RAG_PIPELINE_DIR.
 # ---------------------------------------------------------------------------
 RAG_PIPELINE_DIR = Path(
-    os.environ.get("RAG_PIPELINE_DIR", str(BASE_DIR.parent / "rag_pipeline_updates"))
+    os.environ.get("RAG_PIPELINE_DIR", str(BASE_DIR / "rag_pipeline_updates" if (BASE_DIR / "rag_pipeline_updates").exists() else BASE_DIR.parent / "rag_pipeline_updates"))
 ).resolve()
 if str(RAG_PIPELINE_DIR) not in sys.path:
     sys.path.insert(0, str(RAG_PIPELINE_DIR))
