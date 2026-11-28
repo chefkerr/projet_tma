@@ -1,15 +1,7 @@
-# Dépendances de PRODUCTION (installées par Vercel).
-# Ce fichier est à la RACINE du dépôt : Vercel le lit pour le backend Django.
-
-# Application Django et API REST
 Django==6.0.7
 djangorestframework==3.17.1
 django-cors-headers==4.9.0
 python-dotenv>=1.0
-
-# PostgreSQL (Neon) : base Django + recherche vectorielle pgvector
 psycopg[binary]>=3.2
-
-# Appels API : Groq (format OpenAI) et Gemini (embeddings)
 openai>=1.40
 requests>=2.31.0
