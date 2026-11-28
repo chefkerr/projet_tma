@@ -1,0 +1,22 @@
+# Secrets -- ne JAMAIS commiter
+.env
+.env.*
+!.env.example
+
+# Environnements Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Données locales (remplacées par PostgreSQL en production)
+*.sqlite3
+chroma_db/
+projet_tma/staticfiles/
+
+# Frontend
+node_modules/
+dist/
+
+# Vercel
+.vercel

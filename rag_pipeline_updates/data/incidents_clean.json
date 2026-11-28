@@ -1,0 +1,1160 @@
+[
+  {
+    "source_file": "INC-001_Erreur_500_sur_endpoint_API_Django_après_déploiement.pdf",
+    "incident_id": "INC-001",
+    "categorie": "Applicatif",
+    "sous_categorie": "API / Backend Django",
+    "type": "Bug",
+    "priorite": "P2",
+    "criticite": "Élevée",
+    "impact": "Élevé",
+    "urgence": "Élevée",
+    "mots_cles": [
+      "django",
+      "migration",
+      "http 500",
+      "api",
+      "postgresql",
+      "déploiement"
+    ],
+    "label": "Erreur 500 sur endpoint API Django après déploiement",
+    "sections": {
+      "Symptômes observés": "l Réponse HTTP 500 systématique sur /api/v1/orders/\nl Impossibilité pour les clients de consulter leurs commandes\nl Pic d'erreurs visible dans le tableau de bord de monitoring APM",
+      "Description détaillée": "Après un déploiement en production, l'endpoint /api/v1/orders/ renvoie systématiquement une erreur HTTP\n500. Les utilisateurs ne peuvent plus consulter leurs commandes depuis l'interface web, ce qui bloque une\nfonctionnalité critique du parcours client.",
+      "Diagnostic technique": "1 Consulter les logs applicatifs (journalctl -u gunicorn ou error.log) pour isoler la stack trace exacte.\n2 Identifier le message 'column does not exist' pointant vers le modèle Order.\n3 Comparer l'état des migrations appliquées en production avec celles du dépôt de code.",
+      "Cause racine": "Une migration Django n'a pas été appliquée sur la base de production avant le déploiement du nouveau\ncode, provoquant une erreur 'column does not exist' lors de l'accès au modèle Order.",
+      "Étapes de résolution": "1 Vérifier l'état des migrations avec 'python manage.py showmigrations'.\n2 Appliquer la migration manquante avec 'python manage.py migrate' en environnement de production.\n3 Relancer le service applicatif (gunicorn/uwsgi) pour recharger le code.\n4 Tester à nouveau l'endpoint concerné et surveiller les logs pendant 15 minutes.",
+      "Vérification post-résolution": "n Confirmer un code retour HTTP 200 sur l'endpoint /api/v1/orders/.\nn Vérifier l'absence de nouvelles erreurs dans les 15 minutes suivant la correction.",
+      "Actions préventives": "l Intégrer une vérification automatique des migrations en amont du pipeline CI/CD (étape bloquante).\nl Ajouter une alerte de supervision sur le taux d'erreur HTTP 5xx par endpoint.",
+      "Mots-clés": "django · migration · http 500 · api · postgresql · déploiement"
+    }
+  },
+  {
+    "source_file": "INC-002_Session_utilisateur_expirée_de_manière_prématurée.pdf",
+    "incident_id": "INC-002",
+    "categorie": "Applicatif",
+    "sous_categorie": "Authentification / Sessions",
+    "type": "Anomalie",
+    "priorite": "P3",
+    "criticite": "Moyenne",
+    "impact": "Moyen",
+    "urgence": "Moyenne",
+    "mots_cles": [
+      "session",
+      "authentification",
+      "cookie",
+      "docker",
+      "django"
+    ],
+    "label": "Session utilisateur expirée de manière prématurée",
+    "sections": {
+      "Symptômes observés": "l Déconnexion automatique après quelques minutes d'inactivité\nl Durée de session incohérente avec la configuration attendue (30 minutes)\nl Multiplication des tickets utilisateurs pour reconnexion fréquente",
+      "Description détaillée": "Les utilisateurs sont déconnectés de l'application web après seulement quelques minutes d'inactivité, alors que\nla durée de session configurée est de 30 minutes, ce qui dégrade l'expérience utilisateur.",
+      "Diagnostic technique": "1 Vérifier la valeur effective de SESSION_COOKIE_AGE via le shell Django ('python manage.py shell').\n2 Comparer avec le fichier .env et les variables d'environnement du conteneur en production.",
+      "Cause racine": "Le paramètre SESSION_COOKIE_AGE a été écrasé par une variable d'environnement mal définie lors du\ndernier changement de configuration Docker.",
+      "Étapes de résolution": "1 Corriger la variable d'environnement dans le docker-compose ou le fichier de configuration.\n2 Redémarrer le conteneur applicatif.\n3 Valider avec un test de connexion utilisateur sur une durée de 25 minutes.",
+      "Vérification post-résolution": "n Confirmer que la session reste active après 25 minutes d'inactivité simulée.",
+      "Actions préventives": "l Documenter les variables d'environnement critiques dans le README de déploiement.\nl Ajouter un test automatisé validant la durée de session en environnement de recette.",
+      "Mots-clés": "session · authentification · cookie · docker · django"
+    }
+  },
+  {
+    "source_file": "INC-003_Formulaire_de_contact_ne_soumet_pas_les_données_CSRF.pdf",
+    "incident_id": "INC-003",
+    "categorie": "Applicatif",
+    "sous_categorie": "Sécurité / CSRF",
+    "type": "Bug",
+    "priorite": "P4",
+    "criticite": "Faible",
+    "impact": "Faible",
+    "urgence": "Faible",
+    "mots_cles": [
+      "csrf",
+      "django",
+      "formulaire",
+      "sécurité",
+      "403"
+    ],
+    "label": "Formulaire de contact ne soumet pas les données (CSRF)",
+    "sections": {
+      "Symptômes observés": "l Message 'Forbidden (403) CSRF verification failed' à la soumission du formulaire\nl Aucune donnée reçue côté back-office",
+      "Description détaillée": "Les utilisateurs signalent que le formulaire de contact affiche une erreur 'Forbidden (403) CSRF verification\nfailed' lors de la soumission, empêchant l'envoi de toute demande.",
+      "Diagnostic technique": "1 Reproduire l'erreur et consulter le message détaillé retourné par Django.\n2 Vérifier le paramètre CSRF_TRUSTED_ORIGINS dans settings.py.",
+      "Cause racine": "Le domaine de production n'a pas été ajouté à la liste CSRF_TRUSTED_ORIGINS après le changement de\nnom de domaine.",
+      "Étapes de résolution": "1 Ajouter le nouveau domaine (avec le protocole https://) à la liste CSRF_TRUSTED_ORIGINS.\n2 Redéployer la configuration et redémarrer le service.\n3 Retester la soumission du formulaire depuis le nouveau domaine.",
+      "Vérification post-résolution": "n Confirmer la soumission réussie du formulaire et la réception des données en back-office.",
+      "Actions préventives": "l Ajouter une checklist de changement de domaine incluant la mise à jour des paramètres de sécurité Django.",
+      "Mots-clés": "csrf · django · formulaire · sécurité · 403"
+    }
+  },
+  {
+    "source_file": "INC-004_Temps_de_réponse_anormalement_élevé_sur_la_page_daccueil.pdf",
+    "incident_id": "INC-004",
+    "categorie": "Applicatif",
+    "sous_categorie": "Performance",
+    "type": "Anomalie",
+    "priorite": "P3",
+    "criticite": "Moyenne",
+    "impact": "Moyen",
+    "urgence": "Moyenne",
+    "mots_cles": [
+      "performance",
+      "n+1",
+      "orm",
+      "django",
+      "sql"
+    ],
+    "label": "Temps de réponse anormalement élevé sur la page d'accueil",
+    "sections": {
+      "Symptômes observés": "l Temps de chargement passé de 300 ms à plus de 4 secondes\nl Aucune erreur applicative visible, seulement une lenteur",
+      "Description détaillée": "Le temps de chargement de la page d'accueil est passé de 300ms à plus de 4 secondes depuis la veille, sans\nchangement de code apparent, impactant l'ensemble des visiteurs.",
+      "Diagnostic technique": "1 Activer Django Debug Toolbar ou django-silk en environnement de préproduction pour analyser les requêtes\nSQL.\n2 Identifier la vue ou le template générant un nombre excessif de requêtes (pattern N+1).",
+      "Cause racine": "Une requête N+1 a été introduite par un nouveau champ affiché dans le template, provoquant des centaines\nde requêtes SQL par page.",
+      "Étapes de résolution": "1 Ajouter select_related() ou prefetch_related() sur le queryset concerné.\n2 Mesurer à nouveau le temps de réponse après correction en environnement de test.\n3 Déployer le correctif en production après validation.",
+      "Vérification post-résolution": "n Confirmer un temps de chargement inférieur à 500 ms sur la page d'accueil.\nn Vérifier la baisse du nombre de requêtes SQL via l'outil de profilage.",
+      "Actions préventives": "l Intégrer un seuil d'alerte sur le nombre de requêtes SQL par vue dans les tests de non-régression.",
+      "Mots-clés": "performance · n+1 · orm · django · sql"
+    }
+  },
+  {
+    "source_file": "INC-005_Erreur_502_Bad_Gateway_après_montée_en_charge.pdf",
+    "incident_id": "INC-005",
+    "categorie": "Applicatif",
+    "sous_categorie": "Disponibilité",
+    "type": "Incident",
+    "priorite": "P1",
+    "criticite": "Critique",
+    "impact": "Élevé",
+    "urgence": "Élevée",
+    "mots_cles": [
+      "gunicorn",
+      "nginx",
+      "502",
+      "montée en charge",
+      "disponibilité"
+    ],
+    "label": "Erreur 502 Bad Gateway après montée en charge",
+    "sections": {
+      "Symptômes observés": "l Erreur 502 Bad Gateway intermittente pour une partie des utilisateurs\nl Application partiellement indisponible en période de forte affluence",
+      "Description détaillée": "En période de forte affluence, Nginx retourne une erreur 502 Bad Gateway pour une partie des utilisateurs,\nrendant l'application indisponible par intermittence et impactant directement le chiffre d'affaires.",
+      "Diagnostic technique": "1 Consulter les logs Nginx (error.log) pour confirmer les timeouts upstream.\n2 Vérifier la charge CPU/mémoire du serveur applicatif (top, htop).",
+      "Cause racine": "Le nombre de workers Gunicorn est insuffisant pour absorber la charge, provoquant des timeouts en amont\nde Nginx.",
+      "Étapes de résolution": "1 Augmenter temporairement le nombre de workers Gunicorn (formule : 2 x nb_cpu + 1).\n2 Redémarrer le service Gunicorn puis surveiller la stabilité.\n3 Planifier un dimensionnement définitif ou la mise en place d'un load balancer.",
+      "Vérification post-résolution": "n Confirmer la disparition des erreurs 502 sous charge simulée (test de charge).",
+      "Actions préventives": "l Mettre en place un auto-scaling horizontal basé sur la charge CPU.\nl Ajouter une alerte de supervision sur le taux d'erreur 502/504.",
+      "Mots-clés": "gunicorn · nginx · 502 · montée en charge · disponibilité"
+    }
+  },
+  {
+    "source_file": "INC-006_Upload_de_fichiers_volumineux_échoue_systématiquement.pdf",
+    "incident_id": "INC-006",
+    "categorie": "Applicatif",
+    "sous_categorie": "Gestion documentaire",
+    "type": "Bug",
+    "priorite": "P3",
+    "criticite": "Moyenne",
+    "impact": "Moyen",
+    "urgence": "Faible",
+    "mots_cles": [
+      "nginx",
+      "upload",
+      "413",
+      "configuration",
+      "django"
+    ],
+    "label": "Upload de fichiers volumineux échoue systématiquement",
+    "sections": {
+      "Symptômes observés": "l Erreur HTTP 413 Request Entity Too Large lors de l'upload\nl Échec systématique pour tout fichier supérieur à 5 Mo",
+      "Description détaillée": "Les utilisateurs ne parviennent pas à téléverser des fichiers de plus de 5 Mo depuis le module de gestion\ndocumentaire, bloquant certains dépôts de documents contractuels.",
+      "Diagnostic technique": "1 Reproduire l'erreur et identifier le code retourné (413).\n2 Vérifier la configuration Nginx du site concerné (client_max_body_size).",
+      "Cause racine": "La directive client_max_body_size de Nginx est fixée à 5M, plus restrictive que la limite définie côté Django\n(DATA_UPLOAD_MAX_MEMORY_SIZE).",
+      "Étapes de résolution": "1 Augmenter client_max_body_size à la valeur souhaitée (ex. 20M).\n2 Recharger la configuration Nginx (nginx -s reload).\n3 Retester l'upload avec un fichier de taille représentative.",
+      "Vérification post-résolution": "n Confirmer l'upload réussi d'un fichier de 15 à 20 Mo.",
+      "Actions préventives": "l Aligner systématiquement les limites Nginx et Django dans un document de configuration de référence.",
+      "Mots-clés": "nginx · upload · 413 · configuration · django"
+    }
+  },
+  {
+    "source_file": "INC-007_Fuite_mémoire_progressive_du_processus_Gunicorn.pdf",
+    "incident_id": "INC-007",
+    "categorie": "Applicatif",
+    "sous_categorie": "Performance / Mémoire",
+    "type": "Anomalie",
+    "priorite": "P2",
+    "criticite": "Élevée",
+    "impact": "Élevé",
+    "urgence": "Moyenne",
+    "mots_cles": [
+      "gunicorn",
+      "mémoire",
+      "fuite mémoire",
+      "oom",
+      "monitoring"
+    ],
+    "label": "Fuite mémoire progressive du processus Gunicorn",
+    "sections": {
+      "Symptômes observés": "l Consommation mémoire croissante des workers Gunicorn\nl Redémarrage forcé par l'OOM killer toutes les 6 à 8 heures",
+      "Description détaillée": "La consommation mémoire des workers Gunicorn augmente continuellement jusqu'à provoquer un\nredémarrage forcé par l'OOM killer toutes les 6 à 8 heures, entraînant des micro-coupures de service.",
+      "Diagnostic technique": "1 Surveiller l'évolution mémoire par worker via 'ps aux' ou un outil de monitoring (Grafana/Prometheus).\n2 Profiler l'application avec memory_profiler ou tracemalloc en environnement de test.",
+      "Cause racine": "Une librairie tierce conserve des objets en cache sans limite définie, ce qui accumule la mémoire à chaque\nrequête traitée par le worker.",
+      "Étapes de résolution": "1 Identifier la librairie ou le module responsable de l'accumulation.\n2 Mettre en place un cache borné ou configurer max_requests sur Gunicorn pour recycler les workers.\n3 Déployer le correctif et surveiller la stabilité sur 48 heures.",
+      "Vérification post-résolution": "n Confirmer une consommation mémoire stable sur une période de 48 heures.",
+      "Actions préventives": "l Ajouter un seuil d'alerte mémoire par worker dans l'outil de supervision.\nl Auditer périodiquement les dépendances tierces en matière de gestion de cache.",
+      "Mots-clés": "gunicorn · mémoire · fuite mémoire · oom · monitoring"
+    }
+  },
+  {
+    "source_file": "INC-008_Notifications_email_non_envoyées_après_commande.pdf",
+    "incident_id": "INC-008",
+    "categorie": "Applicatif",
+    "sous_categorie": "Notifications",
+    "type": "Bug",
+    "priorite": "P3",
+    "criticite": "Moyenne",
+    "impact": "Moyen",
+    "urgence": "Moyenne",
+    "mots_cles": [
+      "smtp",
+      "celery",
+      "email",
+      "notification",
+      "authentification"
+    ],
+    "label": "Notifications email non envoyées après commande",
+    "sections": {
+      "Symptômes observés": "l Absence d'email de confirmation après commande\nl Aucune erreur visible côté interface utilisateur",
+      "Description détaillée": "Les emails de confirmation de commande ne sont plus envoyés aux clients depuis la veille, sans erreur visible\ncôté interface utilisateur, générant des demandes de support.",
+      "Diagnostic technique": "1 Consulter les logs Celery/Django pour repérer les erreurs SMTPAuthenticationError.\n2 Vérifier les identifiants configurés dans les variables d'environnement EMAIL_HOST_USER /\nEMAIL_HOST_PASSWORD.",
+      "Cause racine": "Le service SMTP externe a changé ses identifiants d'authentification suite à une rotation de sécurité, et la\nconfiguration applicative n'a pas été mise à jour.",
+      "Étapes de résolution": "1 Mettre à jour les identifiants avec les nouvelles valeurs fournies par le fournisseur SMTP.\n2 Redémarrer le worker Celery en charge de l'envoi des emails.\n3 Renvoyer manuellement les emails en échec depuis la file d'attente.",
+      "Vérification post-résolution": "n Confirmer la réception effective d'un email de test.\nn Vérifier le vidage complet de la file d'attente d'emails en échec.",
+      "Actions préventives": "l Mettre en place une alerte de supervision sur le taux d'échec d'envoi SMTP.\nl Documenter la procédure de rotation des identifiants SMTP avec les équipes concernées.",
+      "Mots-clés": "smtp · celery · email · notification · authentification"
+    }
+  },
+  {
+    "source_file": "INC-009_Page_de_paiement_affiche_une_erreur_JavaScript_bloquante.pdf",
+    "incident_id": "INC-009",
+    "categorie": "Applicatif",
+    "sous_categorie": "Paiement",
+    "type": "Bug",
+    "priorite": "P1",
+    "criticite": "Critique",
+    "impact": "Élevé",
+    "urgence": "Élevée",
+    "mots_cles": [
+      "paiement",
+      "javascript",
+      "sdk",
+      "e-commerce",
+      "critique"
+    ],
+    "label": "Page de paiement affiche une erreur JavaScript bloquante",
+    "sections": {
+      "Symptômes observés": "l Erreur 'Uncaught TypeError' dans la console au chargement de la page de paiement\nl Impossibilité totale de finaliser un paiement",
+      "Description détaillée": "Les clients ne peuvent plus finaliser leur paiement, une erreur JavaScript 'Uncaught TypeError' apparaît dans\nla console au chargement de la page, entraînant une perte de chiffre d'affaires directe.",
+      "Diagnostic technique": "1 Reproduire l'erreur et analyser la stack trace dans la console développeur.\n2 Comparer la version du SDK de paiement utilisée avec le changelog du fournisseur.",
+      "Cause racine": "Une mise à jour de la librairie de paiement tierce (SDK JS) a introduit un changement d'API non compatible\navec le code d'intégration existant.",
+      "Étapes de résolution": "1 Adapter le code d'intégration à la nouvelle signature de fonction ou figer la version du SDK.\n2 Tester le parcours de paiement complet en environnement de recette.\n3 Déployer en production et surveiller le taux de conversion des paiements.",
+      "Vérification post-résolution": "n Confirmer la réussite d'un paiement de test de bout en bout.\nn Surveiller le taux de conversion sur les 30 minutes suivant le déploiement.",
+      "Actions préventives": "l Figer les versions des SDK tiers critiques et valider les mises à jour en recette avant bascule.\nl Ajouter un test end-to-end automatisé sur le parcours de paiement.",
+      "Mots-clés": "paiement · javascript · sdk · e-commerce · critique"
+    }
+  },
+  {
+    "source_file": "INC-010_Recherche_full-text_renvoie_des_résultats_incohérents.pdf",
+    "incident_id": "INC-010",
+    "categorie": "Applicatif",
+    "sous_categorie": "Recherche",
+    "type": "Anomalie",
+    "priorite": "P4",
+    "criticite": "Faible",
+    "impact": "Faible",
+    "urgence": "Faible",
+    "mots_cles": [
+      "postgresql",
+      "full-text search",
+      "recherche",
+      "index",
+      "accents"
+    ],
+    "label": "Recherche full-text renvoie des résultats incohérents",
+    "sections": {
+      "Symptômes observés": "l Résultats non pertinents pour les requêtes contenant des accents\nl Résultats incomplets par rapport au contenu réellement indexé",
+      "Description détaillée": "Le moteur de recherche interne retourne des résultats non pertinents ou incomplets pour certaines requêtes\ncontenant des accents, dégradant l'expérience de recherche.",
+      "Diagnostic technique": "1 Vérifier la configuration de recherche utilisée dans la définition de l'index (to_tsvector).",
+      "Cause racine": "L'index de recherche (PostgreSQL full-text search) a été créé avec une configuration de langue 'simple' au\nlieu de 'french', ce qui ignore les accents et la lemmatisation.",
+      "Étapes de résolution": "1 Recréer l'index avec la configuration 'french' adaptée à la langue du contenu.\n2 Réindexer l'ensemble des données concernées.\n3 Tester des requêtes avec accents pour valider la pertinence des résultats.",
+      "Vérification post-résolution": "n Confirmer la pertinence des résultats sur un jeu de requêtes de test avec accents.",
+      "Actions préventives": "l Documenter la configuration linguistique retenue pour tout futur index de recherche.",
+      "Mots-clés": "postgresql · full-text search · recherche · index · accents"
+    }
+  },
+  {
+    "source_file": "INC-011_Interface_dadministration_Django_inaccessible_erreur_403.pdf",
+    "incident_id": "INC-011",
+    "categorie": "Applicatif",
+    "sous_categorie": "Sécurité / Accès",
+    "type": "Incident",
+    "priorite": "P3",
+    "criticite": "Moyenne",
+    "impact": "Moyen",
+    "urgence": "Moyenne",
+    "mots_cles": [
+      "waf",
+      "django admin",
+      "403",
+      "sécurité",
+      "pare-feu"
+    ],
+    "label": "Interface d'administration Django inaccessible (erreur 403)",
+    "sections": {
+      "Symptômes observés": "l Erreur 403 Forbidden sur /admin/ malgré des identifiants valides\nl Blocage confirmé côté pare-feu applicatif",
+      "Description détaillée": "L'administrateur ne peut plus accéder à /admin/, une erreur 403 Forbidden s'affiche malgré des identifiants\nvalides, bloquant les opérations de gestion courante.",
+      "Diagnostic technique": "1 Vérifier les logs du WAF pour confirmer le blocage de la requête.\n2 Identifier la règle de sécurité à l'origine du blocage.",
+      "Cause racine": "Une règle de pare-feu applicatif (WAF) récemment ajoutée bloque les requêtes contenant le motif '/admin'\nconsidéré à tort comme suspect.",
+      "Étapes de résolution": "1 Ajouter une exception pour le chemin /admin/ depuis les IP autorisées.\n2 Recharger la configuration du WAF.\n3 Valider l'accès à l'interface d'administration.",
+      "Vérification post-résolution": "n Confirmer un accès HTTP 200 à /admin/ pour les IP autorisées.",
+      "Actions préventives": "l Mettre en place une procédure de test de non-régression avant toute modification de règle WAF.",
+      "Mots-clés": "waf · django admin · 403 · sécurité · pare-feu"
+    }
+  },
+  {
+    "source_file": "INC-012_Erreur_CORS_bloque_les_appels_API_depuis_le_front-end.pdf",
+    "incident_id": "INC-012",
+    "categorie": "Applicatif",
+    "sous_categorie": "API / CORS",
+    "type": "Bug",
+    "priorite": "P3",
+    "criticite": "Moyenne",
+    "impact": "Moyen",
+    "urgence": "Moyenne",
+    "mots_cles": [
+      "cors",
+      "api",
+      "react",
+      "django",
+      "front-end"
+    ],
+    "label": "Erreur CORS bloque les appels API depuis le front-end",
+    "sections": {
+      "Symptômes observés": "l Erreur 'blocked by CORS policy' dans la console navigateur\nl Aucun appel API fonctionnel depuis le nouveau sous-domaine front-end",
+      "Description détaillée": "Le front-end React ne parvient plus à consommer l'API backend, la console affiche une erreur 'blocked by\nCORS policy', bloquant l'ensemble des fonctionnalités dynamiques.",
+      "Diagnostic technique": "1 Confirmer l'erreur CORS dans la console développeur du navigateur.\n2 Vérifier la configuration CORS_ALLOWED_ORIGINS dans les settings Django.",
+      "Cause racine": "Le nouveau sous-domaine du front-end n'a pas été ajouté à la liste CORS_ALLOWED_ORIGINS suite à la\nmigration d'infrastructure.",
+      "Étapes de résolution": "1 Ajouter le nouveau sous-domaine à la liste des origines autorisées.\n2 Redémarrer le service backend.\n3 Retester les appels API depuis le front-end.",
+      "Vérification post-résolution": "n Confirmer l'absence d'erreur CORS sur l'ensemble des appels API critiques.",
+      "Actions préventives": "l Ajouter la mise à jour CORS à la checklist de changement de nom de domaine/sous-domaine.",
+      "Mots-clés": "cors · api · react · django · front-end"
+    }
+  },
+  {
+    "source_file": "INC-013_Tâche_planifiée_cron_de_génération_de_rapports_ne_sexécute_plus.pdf",
+    "incident_id": "INC-013",
+    "categorie": "Applicatif",
+    "sous_categorie": "Tâches planifiées",
+    "type": "Anomalie",
+    "priorite": "P3",
+    "criticite": "Moyenne",
+    "impact": "Moyen",
+    "urgence": "Faible",
+    "mots_cles": [
+      "cron",
+      "tâche planifiée",
+      "rapport",
+      "supervision"
+    ],
+    "label": "Tâche planifiée (cron) de génération de rapports ne s'exécute plus",
+    "sections": {
+      "Symptômes observés": "l Rapport quotidien manquant depuis 3 jours\nl Aucune notification d'erreur associée",
+      "Description détaillée": "Le rapport quotidien envoyé aux managers n'a pas été généré depuis 3 jours, sans notification d'erreur, ce qui\nprive les équipes de pilotage d'informations clés.",
+      "Diagnostic technique": "1 Vérifier l'état du service cron ('systemctl status cron').\n2 Confirmer la présence de la tâche dans la crontab de l'utilisateur applicatif.",
+      "Cause racine": "Le service cron du serveur a été redémarré lors d'une mise à jour système et la tâche planifiée n'a pas été\nrechargée automatiquement.",
+      "Étapes de résolution": "1 Recharger le service cron si nécessaire.\n2 Exécuter manuellement la tâche pour rattraper les rapports manquants.",
+      "Vérification post-résolution": "n Confirmer la génération et l'envoi des rapports manquants.\nn Vérifier l'exécution automatique du rapport du jour suivant.",
+      "Actions préventives": "l Mettre en place une alerte de supervision sur l'exécution des tâches planifiées critiques.",
+      "Mots-clés": "cron · tâche planifiée · rapport · supervision"
+    }
+  },
+  {
+    "source_file": "INC-014_Affichage_cassé_sur_mobile_suite_à_une_mise_à_jour_CSS.pdf",
+    "incident_id": "INC-014",
+    "categorie": "Applicatif",
+    "sous_categorie": "Frontend / CSS",
+    "type": "Bug",
+    "priorite": "P4",
+    "criticite": "Faible",
+    "impact": "Faible",
+    "urgence": "Faible",
+    "mots_cles": [
+      "css",
+      "mobile",
+      "responsive",
+      "frontend",
+      "régression visuelle"
+    ],
+    "label": "Affichage cassé sur mobile suite à une mise à jour CSS",
+    "sections": {
+      "Symptômes observés": "l Éléments superposés sur écrans mobiles\nl Mise en page correcte sur desktop",
+      "Description détaillée": "Depuis la dernière mise en production, la mise en page de l'application est cassée sur les écrans mobiles\n(éléments superposés), sans impact constaté sur desktop.",
+      "Diagnostic technique": "1 Reproduire le problème sur un émulateur mobile ou un vrai appareil.\n2 Comparer le CSS compilé de production avec les classes utilisées dans les templates.",
+      "Cause racine": "Une classe CSS utilitaire a été renommée dans le build de production sans mise à jour du template\ncorrespondant.",
+      "Étapes de résolution": "1 Corriger la référence de classe dans le template concerné.\n2 Reconstruire les assets statiques (collectstatic) et vider le cache CDN si applicable.\n3 Valider l'affichage sur plusieurs résolutions mobiles.",
+      "Vérification post-résolution": "n Confirmer un affichage correct sur au moins 3 tailles d'écran mobiles différentes.",
+      "Actions préventives": "l Ajouter des tests visuels de régression (screenshot testing) sur les principaux points d'entrée mobiles.",
+      "Mots-clés": "css · mobile · responsive · frontend · régression visuelle"
+    }
+  },
+  {
+    "source_file": "INC-015_Serveur_applicatif_inaccessible_timeout_réseau.pdf",
+    "incident_id": "INC-015",
+    "categorie": "Infrastructure",
+    "sous_categorie": "Réseau / Sécurité",
+    "type": "Incident",
+    "priorite": "P1",
+    "criticite": "Critique",
+    "impact": "Élevé",
+    "urgence": "Élevée",
+    "mots_cles": [
+      "security group",
+      "réseau",
+      "firewall",
+      "indisponibilité",
+      "cloud"
+    ],
+    "label": "Serveur applicatif inaccessible (timeout réseau)",
+    "sections": {
+      "Symptômes observés": "l Serveur ne répondant plus au ping ni aux requêtes HTTP\nl Indisponibilité totale de l'application depuis 10 minutes",
+      "Description détaillée": "Le serveur de production ne répond plus aux requêtes HTTP ni au ping depuis 10 minutes, provoquant une\ninterruption complète de service.",
+      "Diagnostic technique": "1 Vérifier l'état du serveur depuis la console du fournisseur cloud (statut instance).\n2 Contrôler les règles du security group / firewall associées à l'instance.",
+      "Cause racine": "Une règle de sécurité du groupe réseau (security group) a été modifiée par erreur, bloquant le trafic entrant\nsur le port 443.",
+      "Étapes de résolution": "1 Rétablir la règle autorisant le trafic entrant sur les ports 80/443.\n2 Tester l'accessibilité depuis un poste externe.",
+      "Vérification post-résolution": "n Confirmer un accès HTTPS fonctionnel depuis plusieurs réseaux externes.",
+      "Actions préventives": "l Mettre en place une revue à deux personnes pour toute modification de règle réseau critique.\nl Historiser les changements de security group via un outil d'Infrastructure as Code (Terraform).",
+      "Mots-clés": "security group · réseau · firewall · indisponibilité · cloud"
+    }
+  },
+  {
+    "source_file": "INC-016_Espace_disque_saturé_sur_le_serveur_de_production.pdf",
+    "incident_id": "INC-016",
+    "categorie": "Infrastructure",
+    "sous_categorie": "Système / Stockage",
+    "type": "Incident",
+    "priorite": "P2",
+    "criticite": "Élevée",
+    "impact": "Élevé",
+    "urgence": "Élevée",
+    "mots_cles": [
+      "espace disque",
+      "logrotate",
+      "stockage",
+      "supervision",
+      "logs"
+    ],
+    "label": "Espace disque saturé sur le serveur de production",
+    "sections": {
+      "Symptômes observés": "l Erreur 'No space left on device' dans les logs système\nl Échec d'écriture de nouveaux fichiers par l'application",
+      "Description détaillée": "L'application refuse d'écrire de nouveaux fichiers, les logs système signalent 'No space left on device', ce qui\nbloque plusieurs fonctionnalités dépendant du stockage local.",
+      "Diagnostic technique": "1 Identifier l'espace disque disponible avec 'df -h'.\n2 Localiser les répertoires volumineux avec 'du -sh /var/log/* | sort -h'.",
+      "Cause racine": "Les fichiers de logs applicatifs n'ont pas de politique de rotation configurée et s'accumulent depuis plusieurs\nmois.",
+      "Étapes de résolution": "1 Archiver ou supprimer les anciens fichiers de logs non nécessaires.\n2 Configurer logrotate pour automatiser la rotation et la compression des logs.",
+      "Vérification post-résolution": "n Confirmer un espace disque disponible supérieur à 20 % après nettoyage.",
+      "Actions préventives": "l Mettre en place une alerte de supervision sur le seuil d'espace disque (ex. 80 %).",
+      "Mots-clés": "espace disque · logrotate · stockage · supervision · logs"
+    }
+  },
+  {
+    "source_file": "INC-017_Certificat_SSL_expiré_provoquant_des_avertissements_navigateur.pdf",
+    "incident_id": "INC-017",
+    "categorie": "Infrastructure",
+    "sous_categorie": "Sécurité / Certificats",
+    "type": "Incident",
+    "priorite": "P2",
+    "criticite": "Élevée",
+    "impact": "Élevé",
+    "urgence": "Élevée",
+    "mots_cles": [
+      "ssl",
+      "certbot",
+      "let's encrypt",
+      "certificat",
+      "https"
+    ],
+    "label": "Certificat SSL expiré provoquant des avertissements navigateur",
+    "sections": {
+      "Symptômes observés": "l Avertissement 'connexion non privée' dans le navigateur\nl Perte de confiance visible des utilisateurs",
+      "Description détaillée": "Les utilisateurs voient un avertissement de sécurité 'connexion non privée' en accédant au site depuis ce\nmatin, ce qui nuit à la crédibilité du service et peut faire fuir les visiteurs.",
+      "Diagnostic technique": "1 Vérifier la date d'expiration du certificat ('openssl x509 -enddate -noout -in cert.pem').\n2 Consulter les logs de certbot pour identifier l'erreur de renouvellement.",
+      "Cause racine": "Le renouvellement automatique du certificat Let's Encrypt a échoué silencieusement car le service certbot\nn'avait plus les droits d'écriture nécessaires.",
+      "Étapes de résolution": "1 Corriger les permissions du répertoire de certificats.\n2 Relancer le renouvellement manuellement ('certbot renew --force-renewal').\n3 Recharger la configuration Nginx/Apache et vérifier le nouveau certificat.",
+      "Vérification post-résolution": "n Confirmer l'absence d'avertissement de sécurité sur plusieurs navigateurs.\nn Vérifier la nouvelle date d'expiration du certificat (> 60 jours).",
+      "Actions préventives": "l Ajouter une alerte de supervision 30 jours avant expiration de tout certificat SSL.",
+      "Mots-clés": "ssl · certbot · let's encrypt · certificat · https"
+    }
+  },
+  {
+    "source_file": "INC-018_Conteneur_Docker_en_redémarrage_en_boucle_CrashLoopBackOff.pdf",
+    "incident_id": "INC-018",
+    "categorie": "Infrastructure",
+    "sous_categorie": "Conteneurisation",
+    "type": "Bug",
+    "priorite": "P2",
+    "criticite": "Élevée",
+    "impact": "Élevé",
+    "urgence": "Élevée",
+    "mots_cles": [
+      "docker",
+      "kubernetes",
+      "crashloopbackoff",
+      "conteneur",
+      "secrets"
+    ],
+    "label": "Conteneur Docker en redémarrage en boucle (CrashLoopBackOff)",
+    "sections": {
+      "Symptômes observés": "l Redémarrages continus du conteneur applicatif\nl Application indisponible depuis le dernier déploiement",
+      "Description détaillée": "Le conteneur applicatif redémarre en continu depuis le dernier déploiement, l'application reste indisponible\npour l'ensemble des utilisateurs.",
+      "Diagnostic technique": "1 Consulter les logs du conteneur ('docker logs ' ou 'kubectl logs').\n2 Identifier le message d'erreur de démarrage (variable manquante).",
+      "Cause racine": "Une variable d'environnement obligatoire (clé API) n'a pas été injectée dans le nouveau déploiement,\nprovoquant un arrêt immédiat au démarrage.",
+      "Étapes de résolution": "1 Ajouter la variable d'environnement manquante dans le fichier de configuration ou le secret Kubernetes.\n2 Redéployer le conteneur.\n3 Vérifier la stabilité du conteneur sur plusieurs minutes.",
+      "Vérification post-résolution": "n Confirmer un statut 'Running' stable du conteneur pendant au moins 15 minutes.",
+      "Actions préventives": "l Ajouter une validation automatique des variables d'environnement requises avant déploiement.",
+      "Mots-clés": "docker · kubernetes · crashloopbackoff · conteneur · secrets"
+    }
+  },
+  {
+    "source_file": "INC-019_Latence_réseau_élevée_entre_le_serveur_applicatif_et_la_base_de_données.pdf",
+    "incident_id": "INC-019",
+    "categorie": "Infrastructure",
+    "sous_categorie": "Réseau",
+    "type": "Anomalie",
+    "priorite": "P3",
+    "criticite": "Moyenne",
+    "impact": "Moyen",
+    "urgence": "Moyenne",
+    "mots_cles": [
+      "latence",
+      "réseau",
+      "cloud",
+      "zone de disponibilité",
+      "base de données"
+    ],
+    "label": "Latence réseau élevée entre le serveur applicatif et la base de données",
+    "sections": {
+      "Symptômes observés": "l Temps de réponse applicatif dégradé de façon générale\nl Requêtes base de données 5 à 10 fois plus lentes que la normale",
+      "Description détaillée": "Les temps de réponse de l'application se sont dégradés, les requêtes vers la base de données prennent 5 à 10\nfois plus de temps que la normale, sans changement applicatif identifié.",
+      "Diagnostic technique": "1 Mesurer la latence réseau avec 'ping' et 'traceroute' entre les deux serveurs.\n2 Vérifier la configuration de routage et les zones de disponibilité des instances.",
+      "Cause racine": "Un changement de routage réseau lors d'une maintenance du fournisseur cloud a fait transiter le trafic base\nde données par une zone de disponibilité distante.",
+      "Étapes de résolution": "1 Contacter le support du fournisseur cloud si le routage semble anormal.\n2 Repositionner les instances dans la même zone de disponibilité si possible.",
+      "Vérification post-résolution": "n Confirmer une latence réseau revenue à la normale (< 2 ms intra-zone).",
+      "Actions préventives": "l Documenter la topologie réseau attendue et surveiller les écarts via des sondes de latence automatisées.",
+      "Mots-clés": "latence · réseau · cloud · zone de disponibilité · base de données"
+    }
+  },
+  {
+    "source_file": "INC-020_Sauvegarde_automatique_quotidienne_en_échec.pdf",
+    "incident_id": "INC-020",
+    "categorie": "Infrastructure",
+    "sous_categorie": "Sauvegarde",
+    "type": "Anomalie",
+    "priorite": "P2",
+    "criticite": "Élevée",
+    "impact": "Élevé",
+    "urgence": "Moyenne",
+    "mots_cles": [
+      "sauvegarde",
+      "backup",
+      "stockage",
+      "quota",
+      "risque de perte de données"
+    ],
+    "label": "Sauvegarde automatique quotidienne en échec",
+    "sections": {
+      "Symptômes observés": "l Échec du script de sauvegarde depuis 5 jours\nl Absence de sauvegarde récente disponible",
+      "Description détaillée": "Le script de sauvegarde quotidienne échoue depuis 5 jours, aucune sauvegarde récente n'est disponible en\ncas d'incident majeur, exposant l'entreprise à un risque de perte de données important.",
+      "Diagnostic technique": "1 Consulter les logs du script de sauvegarde pour identifier l'erreur exacte.\n2 Vérifier l'espace disponible sur le stockage de destination (bucket S3, NAS, etc.).",
+      "Cause racine": "Le quota de stockage sur le bucket de sauvegarde distant a été atteint, provoquant un rejet des nouveaux\nfichiers.",
+      "Étapes de résolution": "1 Purger les sauvegardes les plus anciennes selon la politique de rétention définie.\n2 Relancer manuellement une sauvegarde complète pour rattraper le retard.",
+      "Vérification post-résolution": "n Confirmer la présence d'une sauvegarde complète et valide datée du jour.",
+      "Actions préventives": "l Mettre en place une alerte sur le quota de stockage et sur l'échec du script de sauvegarde.",
+      "Mots-clés": "sauvegarde · backup · stockage · quota · risque de perte de données"
+    }
+  },
+  {
+    "source_file": "INC-021_Serveur_DNS_interne_ne_résout_plus_certains_noms_dhôtes.pdf",
+    "incident_id": "INC-021",
+    "categorie": "Infrastructure",
+    "sous_categorie": "DNS",
+    "type": "Incident",
+    "priorite": "P2",
+    "criticite": "Élevée",
+    "impact": "Élevé",
+    "urgence": "Élevée",
+    "mots_cles": [
+      "dns",
+      "résolution",
+      "zone",
+      "haute disponibilité",
+      "réseau interne"
+    ],
+    "label": "Serveur DNS interne ne résout plus certains noms d'hôtes",
+    "sections": {
+      "Symptômes observés": "l Erreurs de résolution DNS entre services internes\nl Communication inter-services partiellement rompue",
+      "Description détaillée": "Plusieurs services internes ne parviennent plus à communiquer entre eux, les logs indiquent des erreurs de\nrésolution DNS, impactant plusieurs modules applicatifs simultanément.",
+      "Diagnostic technique": "1 Vérifier l'état du service DNS ('systemctl status named' ou équivalent).\n2 Consulter les logs pour identifier l'erreur de chargement de zone.",
+      "Cause racine": "Le service DNS interne a redémarré avec un fichier de zone corrompu suite à une coupure électrique non\nplanifiée.",
+      "Étapes de résolution": "1 Restaurer le fichier de zone à partir d'une sauvegarde valide.\n2 Redémarrer le service DNS et vérifier la résolution des noms critiques.",
+      "Vérification post-résolution": "n Confirmer la résolution correcte de l'ensemble des noms d'hôtes critiques internes.",
+      "Actions préventives": "l Mettre en place une réplication secondaire du serveur DNS pour la haute disponibilité.",
+      "Mots-clés": "dns · résolution · zone · haute disponibilité · réseau interne"
+    }
+  },
+  {
+    "source_file": "INC-022_Pic_anormal_dutilisation_CPU_sur_le_serveur_de_production.pdf",
+    "incident_id": "INC-022",
+    "categorie": "Infrastructure",
+    "sous_categorie": "Système",
+    "type": "Anomalie",
+    "priorite": "P2",
+    "criticite": "Élevée",
+    "impact": "Élevé",
+    "urgence": "Élevée",
+    "mots_cles": [
+      "cpu",
+      "processus",
+      "boucle infinie",
+      "monitoring",
+      "performance"
+    ],
+    "label": "Pic anormal d'utilisation CPU sur le serveur de production",
+    "sections": {
+      "Symptômes observés": "l CPU à 100 % en continu depuis une heure\nl Ralentissement global des requêtes utilisateurs",
+      "Description détaillée": "Le CPU du serveur atteint 100% en continu depuis une heure, ralentissant fortement toutes les requêtes\nutilisateurs et dégradant l'expérience globale.",
+      "Diagnostic technique": "1 Identifier le processus consommateur avec 'top' ou 'htop'.\n2 Analyser les logs associés au processus pour comprendre le comportement anormal.",
+      "Cause racine": "Un processus de traitement d'images en arrière-plan est resté bloqué dans une boucle infinie suite à un\nfichier corrompu.",
+      "Étapes de résolution": "1 Arrêter proprement le processus bloqué.\n2 Isoler et supprimer le fichier corrompu à l'origine du blocage.\n3 Relancer le service et surveiller la charge CPU pendant 30 minutes.",
+      "Vérification post-résolution": "n Confirmer un retour à une charge CPU normale (< 40 %) sur 30 minutes.",
+      "Actions préventives": "l Ajouter une validation d'intégrité des fichiers en entrée du traitement d'images.\nl Mettre en place un timeout maximal sur les tâches de traitement en arrière-plan.",
+      "Mots-clés": "cpu · processus · boucle infinie · monitoring · performance"
+    }
+  },
+  {
+    "source_file": "INC-023_Perte_de_connectivité_VPN_pour_les_équipes_distantes.pdf",
+    "incident_id": "INC-023",
+    "categorie": "Infrastructure",
+    "sous_categorie": "VPN / Accès distant",
+    "type": "Incident",
+    "priorite": "P3",
+    "criticite": "Moyenne",
+    "impact": "Moyen",
+    "urgence": "Moyenne",
+    "mots_cles": [
+      "vpn",
+      "certificat",
+      "télétravail",
+      "accès distant",
+      "réseau"
+    ],
+    "label": "Perte de connectivité VPN pour les équipes distantes",
+    "sections": {
+      "Symptômes observés": "l Impossibilité d'établir une connexion VPN depuis ce matin\nl Impact sur l'ensemble des collaborateurs en télétravail",
+      "Description détaillée": "Les collaborateurs en télétravail ne parviennent plus à établir de connexion VPN vers le réseau de l'entreprise\ndepuis ce matin, bloquant leur activité professionnelle.",
+      "Diagnostic technique": "1 Vérifier les logs du serveur VPN pour confirmer l'erreur de certificat.",
+      "Cause racine": "Le certificat du serveur VPN a expiré sans renouvellement automatique configuré.",
+      "Étapes de résolution": "1 Générer et installer un nouveau certificat valide.\n2 Redémarrer le service VPN.\n3 Tester une connexion depuis un poste distant.",
+      "Vérification post-résolution": "n Confirmer la connexion VPN réussie depuis au moins deux postes distants différents.",
+      "Actions préventives": "l Planifier un renouvellement automatique du certificat VPN avec alerte préventive.",
+      "Mots-clés": "vpn · certificat · télétravail · accès distant · réseau"
+    }
+  },
+  {
+    "source_file": "INC-024_Load_balancer_redirige_le_trafic_vers_un_serveur_hors_service.pdf",
+    "incident_id": "INC-024",
+    "categorie": "Infrastructure",
+    "sous_categorie": "Équilibrage de charge",
+    "type": "Bug",
+    "priorite": "P2",
+    "criticite": "Élevée",
+    "impact": "Élevé",
+    "urgence": "Moyenne",
+    "mots_cles": [
+      "load balancer",
+      "health check",
+      "haute disponibilité",
+      "maintenance"
+    ],
+    "label": "Load balancer redirige le trafic vers un serveur hors service",
+    "sections": {
+      "Symptômes observés": "l Échecs intermittents de requêtes utilisateurs\nl Trafic routé vers un serveur en maintenance",
+      "Description détaillée": "Une partie des requêtes utilisateurs échoue de manière intermittente, certaines étant routées vers un serveur\nbackend arrêté pour maintenance, ce qui génère une expérience incohérente.",
+      "Diagnostic technique": "1 Vérifier la configuration du health check (intervalle, seuil d'échec, endpoint testé).",
+      "Cause racine": "Le health check du load balancer n'a pas détecté l'indisponibilité du serveur car le seuil de tolérance était mal\nconfiguré.",
+      "Étapes de résolution": "1 Retirer manuellement le serveur en maintenance du pool actif.\n2 Corriger les paramètres du health check pour une détection plus réactive.\n3 Réintégrer le serveur une fois la maintenance terminée et validée.",
+      "Vérification post-résolution": "n Confirmer que 100 % des requêtes de test aboutissent sur des serveurs sains.",
+      "Actions préventives": "l Réduire l'intervalle de health check et abaisser le seuil de tolérance aux échecs.",
+      "Mots-clés": "load balancer · health check · haute disponibilité · maintenance"
+    }
+  },
+  {
+    "source_file": "INC-025_Mise_à_jour_système_bloque_le_démarrage_du_serveur.pdf",
+    "incident_id": "INC-025",
+    "categorie": "Infrastructure",
+    "sous_categorie": "Système / Mise à jour",
+    "type": "Incident",
+    "priorite": "P1",
+    "criticite": "Critique",
+    "impact": "Élevé",
+    "urgence": "Élevée",
+    "mots_cles": [
+      "noyau",
+      "mise à jour",
+      "grub",
+      "rollback",
+      "système"
+    ],
+    "label": "Mise à jour système bloque le démarrage du serveur",
+    "sections": {
+      "Symptômes observés": "l Serveur ne redémarrant plus après mise à jour de sécurité\nl Indisponibilité totale du service hébergé",
+      "Description détaillée": "Suite à une mise à jour de sécurité du système d'exploitation, le serveur ne redémarre plus correctement,\nentraînant une indisponibilité totale du service concerné.",
+      "Diagnostic technique": "1 Accéder à la console de récupération ou au mode single-user du serveur.\n2 Consulter les logs de démarrage (dmesg, journalctl -b) pour identifier le module en erreur.",
+      "Cause racine": "Un module noyau tiers n'est plus compatible avec la nouvelle version du noyau installée par la mise à jour.",
+      "Étapes de résolution": "1 Revenir temporairement à la version de noyau précédente (rollback) depuis GRUB.\n2 Mettre à jour ou désactiver le module tiers incompatible.\n3 Planifier une nouvelle tentative de mise à jour après validation en environnement de test.",
+      "Vérification post-résolution": "n Confirmer un démarrage stable du serveur et la disponibilité complète du service.",
+      "Actions préventives": "l Tester systématiquement les mises à jour système sur un environnement miroir avant application en\nproduction.",
+      "Mots-clés": "noyau · mise à jour · grub · rollback · système"
+    }
+  },
+  {
+    "source_file": "INC-026_Alerte_de_supervision_non_reçue_lors_dune_panne_serveur.pdf",
+    "incident_id": "INC-026",
+    "categorie": "Infrastructure",
+    "sous_categorie": "Supervision",
+    "type": "Anomalie",
+    "priorite": "P3",
+    "criticite": "Moyenne",
+    "impact": "Moyen",
+    "urgence": "Moyenne",
+    "mots_cles": [
+      "supervision",
+      "alerte",
+      "monitoring",
+      "astreinte",
+      "notification"
+    ],
+    "label": "Alerte de supervision non reçue lors d'une panne serveur",
+    "sections": {
+      "Symptômes observés": "l Panne serveur survenue sans alerte associée\nl Prise en charge retardée de 4 heures",
+      "Description détaillée": "Une panne serveur survenue pendant la nuit n'a généré aucune alerte auprès de l'équipe d'astreinte, retardant\nla prise en charge de 4 heures et prolongeant l'indisponibilité du service.",
+      "Diagnostic technique": "1 Vérifier les logs de l'outil de supervision pour confirmer l'échec d'envoi de notification.",
+      "Cause racine": "La configuration du canal de notification (webhook Slack/Email) de l'outil de supervision avait expiré suite à\nun changement de token d'authentification.",
+      "Étapes de résolution": "1 Régénérer et mettre à jour le token d'authentification du canal de notification.\n2 Envoyer une alerte de test pour valider le bon fonctionnement du canal.",
+      "Vérification post-résolution": "n Confirmer la réception effective d'une alerte de test sur tous les canaux configurés.",
+      "Actions préventives": "l Ajouter une vérification périodique automatique de la validité des canaux d'alerte.",
+      "Mots-clés": "supervision · alerte · monitoring · astreinte · notification"
+    }
+  },
+  {
+    "source_file": "INC-027_Synchronisation_NTP_défaillante_provoquant_des_décalages_dhorodatage.pdf",
+    "incident_id": "INC-027",
+    "categorie": "Infrastructure",
+    "sous_categorie": "Synchronisation temps",
+    "type": "Anomalie",
+    "priorite": "P4",
+    "criticite": "Faible",
+    "impact": "Faible",
+    "urgence": "Faible",
+    "mots_cles": [
+      "ntp",
+      "horodatage",
+      "synchronisation",
+      "pare-feu",
+      "logs"
+    ],
+    "label": "Synchronisation NTP défaillante provoquant des décalages d'horodatage",
+    "sections": {
+      "Symptômes observés": "l Décalage de plusieurs minutes sur les horodatages de logs\nl Analyse d'incidents compliquée par l'incohérence temporelle",
+      "Description détaillée": "Les horodatages des logs applicatifs présentent un décalage de plusieurs minutes par rapport à l'heure réelle,\ncompliquant l'analyse des incidents et la corrélation d'événements.",
+      "Diagnostic technique": "1 Vérifier la synchronisation avec 'timedatectl' ou 'ntpq -p'.\n2 Tester la connectivité vers les serveurs NTP configurés.",
+      "Cause racine": "Le service NTP local n'arrive plus à joindre les serveurs de temps externes suite à un changement de règle\nde pare-feu sortant.",
+      "Étapes de résolution": "1 Ajuster les règles de pare-feu sortant pour autoriser le trafic NTP (port 123/UDP).\n2 Forcer une resynchronisation manuelle de l'horloge.",
+      "Vérification post-résolution": "n Confirmer un écart d'horloge inférieur à 1 seconde après resynchronisation.",
+      "Actions préventives": "l Documenter les flux réseau requis (NTP, DNS, etc.) dans le schéma d'architecture réseau.",
+      "Mots-clés": "ntp · horodatage · synchronisation · pare-feu · logs"
+    }
+  },
+  {
+    "source_file": "INC-028_Base_de_données_PostgreSQL_inaccessible_too_many_connections.pdf",
+    "incident_id": "INC-028",
+    "categorie": "Base de données",
+    "sous_categorie": "Connexions",
+    "type": "Incident",
+    "priorite": "P1",
+    "criticite": "Critique",
+    "impact": "Élevé",
+    "urgence": "Élevée",
+    "mots_cles": [
+      "postgresql",
+      "connexions",
+      "pgbouncer",
+      "pool",
+      "max_connections"
+    ],
+    "label": "Base de données PostgreSQL inaccessible (too many connections)",
+    "sections": {
+      "Symptômes observés": "l Erreur 'FATAL: too many connections for role'\nl Application entièrement indisponible côté données",
+      "Description détaillée": "L'application ne parvient plus à se connecter à la base de données, l'erreur 'FATAL: too many connections for\nrole' apparaît dans les logs, bloquant l'ensemble du service.",
+      "Diagnostic technique": "1 Vérifier le nombre de connexions actives ('SELECT count(*) FROM pg_stat_activity;').\n2 Identifier les connexions inactives ou en attente depuis longtemps.",
+      "Cause racine": "Un pool de connexions applicatif mal configuré ouvre de nouvelles connexions sans les libérer correctement,\nsaturant la limite max_connections de PostgreSQL.",
+      "Étapes de résolution": "1 Terminer les connexions bloquées avec 'pg_terminate_backend'.\n2 Corriger la configuration du pool de connexions applicatif (ex. pgbouncer, taille de pool).\n3 Augmenter temporairement max_connections si nécessaire, puis surveiller la stabilité.",
+      "Vérification post-résolution": "n Confirmer un nombre de connexions actives stable et inférieur au seuil critique.",
+      "Actions préventives": "l Mettre en place pgbouncer en mode transaction pour mutualiser les connexions.\nl Ajouter une alerte de supervision sur le taux d'utilisation des connexions.",
+      "Mots-clés": "postgresql · connexions · pgbouncer · pool · max_connections"
+    }
+  },
+  {
+    "source_file": "INC-029_Verrouillage_prolongé_deadlock_sur_une_table_critique.pdf",
+    "incident_id": "INC-029",
+    "categorie": "Base de données",
+    "sous_categorie": "Concurrence",
+    "type": "Bug",
+    "priorite": "P2",
+    "criticite": "Élevée",
+    "impact": "Élevé",
+    "urgence": "Moyenne",
+    "mots_cles": [
+      "deadlock",
+      "transaction",
+      "concurrence",
+      "verrou",
+      "base de données"
+    ],
+    "label": "Verrouillage prolongé (deadlock) sur une table critique",
+    "sections": {
+      "Symptômes observés": "l Requêtes bloquées indéfiniment lors de la mise à jour des stocks\nl Timeouts applicatifs récurrents sur le module produits",
+      "Description détaillée": "Plusieurs requêtes restent bloquées indéfiniment lors de la mise à jour des stocks produits, provoquant des\ntimeouts applicatifs et des ruptures de synchronisation.",
+      "Diagnostic technique": "1 Identifier les transactions bloquantes avec 'SELECT * FROM pg_locks' ou l'équivalent selon le SGBD.\n2 Analyser le code applicatif pour repérer l'ordre d'accès aux tables dans les transactions concurrentes.",
+      "Cause racine": "Deux transactions concurrentes mettent à jour les mêmes lignes dans un ordre différent, provoquant un\ninterblocage (deadlock) récurrent.",
+      "Étapes de résolution": "1 Uniformiser l'ordre des opérations pour éviter l'interblocage (même séquence de verrouillage).\n2 Ajouter un mécanisme de retry applicatif en cas de deadlock détecté.\n3 Tester en charge pour confirmer la disparition du problème.",
+      "Vérification post-résolution": "n Confirmer l'absence de deadlock sur un test de charge concurrentielle de 30 minutes.",
+      "Actions préventives": "l Documenter l'ordre standard de verrouillage des tables dans le guide de développement.",
+      "Mots-clés": "deadlock · transaction · concurrence · verrou · base de données"
+    }
+  },
+  {
+    "source_file": "INC-030_Corruption_dindex_provoquant_des_résultats_de_requête_incorrects.pdf",
+    "incident_id": "INC-030",
+    "categorie": "Base de données",
+    "sous_categorie": "Intégrité",
+    "type": "Bug",
+    "priorite": "P2",
+    "criticite": "Élevée",
+    "impact": "Élevé",
+    "urgence": "Moyenne",
+    "mots_cles": [
+      "index",
+      "corruption",
+      "reindex",
+      "intégrité",
+      "postgresql"
+    ],
+    "label": "Corruption d'index provoquant des résultats de requête incorrects",
+    "sections": {
+      "Symptômes observés": "l Résultats de recherche manquants ou incohérents\nl Écart constaté entre données réelles et résultats affichés",
+      "Description détaillée": "Certaines requêtes de recherche renvoient des résultats manquants ou incohérents par rapport aux données\nréellement présentes en base, semant le doute sur la fiabilité du système.",
+      "Diagnostic technique": "1 Exécuter une vérification d'intégrité de la base (ex. outils natifs du SGBD).\n2 Identifier précisément l'index corrompu concerné.",
+      "Cause racine": "Un arrêt brutal du serveur de base de données lors d'une opération d'écriture a corrompu un index\nsecondaire.",
+      "Étapes de résolution": "1 Reconstruire l'index avec la commande appropriée ('REINDEX INDEX nom_index;').\n2 Valider la cohérence des résultats de requête après reconstruction.",
+      "Vérification post-résolution": "n Confirmer la cohérence des résultats sur un échantillon de requêtes de contrôle.",
+      "Actions préventives": "l Vérifier la configuration de résilience (onduleur, arrêt propre du service) pour éviter la récurrence.",
+      "Mots-clés": "index · corruption · reindex · intégrité · postgresql"
+    }
+  },
+  {
+    "source_file": "INC-031_Requête_SQL_lente_dégradant_les_performances_globales.pdf",
+    "incident_id": "INC-031",
+    "categorie": "Base de données",
+    "sous_categorie": "Performance",
+    "type": "Anomalie",
+    "priorite": "P3",
+    "criticite": "Moyenne",
+    "impact": "Moyen",
+    "urgence": "Moyenne",
+    "mots_cles": [
+      "sql",
+      "index",
+      "explain analyze",
+      "performance",
+      "postgresql"
+    ],
+    "label": "Requête SQL lente dégradant les performances globales",
+    "sections": {
+      "Symptômes observés": "l Chargement du tableau de bord supérieur à 15 secondes\nl Impact ressenti par l'ensemble des utilisateurs connectés",
+      "Description détaillée": "Une page spécifique du tableau de bord met plus de 15 secondes à charger, impactant l'ensemble des\nutilisateurs connectés simultanément par saturation des ressources base de données.",
+      "Diagnostic technique": "1 Analyser le plan d'exécution de la requête avec 'EXPLAIN ANALYZE'.\n2 Identifier la colonne filtrée sans index approprié.",
+      "Cause racine": "La requête SQL sous-jacente effectue un scan complet de table (sequential scan) faute d'index sur la\ncolonne de filtrage utilisée.",
+      "Étapes de résolution": "1 Créer un index adapté (B-tree ou composite selon le cas) sur la colonne concernée.\n2 Réexécuter la requête et comparer le temps de réponse.\n3 Déployer la migration d'index en production après validation en environnement de test.",
+      "Vérification post-résolution": "n Confirmer un temps de réponse inférieur à 1 seconde sur la requête concernée.",
+      "Actions préventives": "l Intégrer une revue systématique des plans d'exécution pour toute nouvelle requête critique.",
+      "Mots-clés": "sql · index · explain analyze · performance · postgresql"
+    }
+  },
+  {
+    "source_file": "INC-032_Réplication_de_base_de_données_en_retard_important.pdf",
+    "incident_id": "INC-032",
+    "categorie": "Base de données",
+    "sous_categorie": "Réplication",
+    "type": "Anomalie",
+    "priorite": "P2",
+    "criticite": "Élevée",
+    "impact": "Élevé",
+    "urgence": "Moyenne",
+    "mots_cles": [
+      "réplication",
+      "wal",
+      "vacuum",
+      "postgresql",
+      "haute disponibilité"
+    ],
+    "label": "Réplication de base de données en retard important",
+    "sections": {
+      "Symptômes observés": "l Retard de réplication supérieur à 20 minutes\nl Données obsolètes affichées sur les instances en lecture",
+      "Description détaillée": "Le serveur de réplication (réplica en lecture) accuse un retard de plus de 20 minutes par rapport au serveur\nprimaire, provoquant des données obsolètes affichées aux utilisateurs.",
+      "Diagnostic technique": "1 Vérifier le retard de réplication ('SELECT now() - pg_last_xact_replay_timestamp();').\n2 Identifier l'opération en cours sur le serveur primaire responsable de la charge.",
+      "Cause racine": "Une opération de maintenance lourde (VACUUM FULL) sur le serveur primaire a saturé le débit d'écriture\ndes journaux de réplication (WAL).",
+      "Étapes de résolution": "1 Reporter ou fractionner l'opération de maintenance lourde en dehors des heures de forte activité.\n2 Surveiller la résorption progressive du retard de réplication.",
+      "Vérification post-résolution": "n Confirmer un retard de réplication ramené sous 5 secondes.",
+      "Actions préventives": "l Ajuster les paramètres WAL (wal_keep_size, max_wal_senders) et planifier les opérations lourdes hors\nheures ouvrées.",
+      "Mots-clés": "réplication · wal · vacuum · postgresql · haute disponibilité"
+    }
+  },
+  {
+    "source_file": "INC-033_Échec_de_restauration_dune_sauvegarde_de_base_de_données.pdf",
+    "incident_id": "INC-033",
+    "categorie": "Base de données",
+    "sous_categorie": "Sauvegarde / Restauration",
+    "type": "Bug",
+    "priorite": "P1",
+    "criticite": "Critique",
+    "impact": "Élevé",
+    "urgence": "Élevée",
+    "mots_cles": [
+      "sauvegarde",
+      "restauration",
+      "drp",
+      "intégrité",
+      "checksum"
+    ],
+    "label": "Échec de restauration d'une sauvegarde de base de données",
+    "sections": {
+      "Symptômes observés": "l Erreur de fichier corrompu lors de la restauration\nl Échec du test de reprise après sinistre",
+      "Description détaillée": "Lors d'un test de reprise après sinistre, la restauration de la dernière sauvegarde échoue avec une erreur de\nfichier corrompu, remettant en cause la capacité réelle de reprise de l'entreprise.",
+      "Diagnostic technique": "1 Analyser le message d'erreur détaillé retourné par l'outil de restauration.\n2 Vérifier l'intégrité du fichier de sauvegarde (checksum, taille attendue).",
+      "Cause racine": "Le script de sauvegarde n'effectuait pas de vérification d'intégrité après export, laissant passer des\nsauvegardes partielles suite à un espace disque temporairement insuffisant.",
+      "Étapes de résolution": "1 Rechercher une sauvegarde antérieure valide comme solution de repli immédiate.\n2 Ajouter une étape de vérification d'intégrité automatique après chaque sauvegarde.\n3 Refaire un test de restauration complet pour valider la correction.",
+      "Vérification post-résolution": "n Confirmer une restauration complète et fonctionnelle sur environnement isolé.",
+      "Actions préventives": "l Planifier des tests de restauration réguliers (au minimum trimestriels) dans le plan DRP.",
+      "Mots-clés": "sauvegarde · restauration · drp · intégrité · checksum"
+    }
+  },
+  {
+    "source_file": "INC-034_Table_de_logs_applicatifs_devenue_trop_volumineuse.pdf",
+    "incident_id": "INC-034",
+    "categorie": "Base de données",
+    "sous_categorie": "Maintenance",
+    "type": "Anomalie",
+    "priorite": "P3",
+    "criticite": "Moyenne",
+    "impact": "Moyen",
+    "urgence": "Faible",
+    "mots_cles": [
+      "logs",
+      "purge",
+      "rétention",
+      "partitionnement",
+      "performance"
+    ],
+    "label": "Table de logs applicatifs devenue trop volumineuse",
+    "sections": {
+      "Symptômes observés": "l Dégradation progressive des performances générales\nl Table de logs dépassant plusieurs dizaines de millions de lignes",
+      "Description détaillée": "Les performances générales de la base de données se dégradent progressivement, une table de logs\napplicatifs dépasse plusieurs dizaines de millions de lignes sans purge, alourdissant l'ensemble des\nopérations.",
+      "Diagnostic technique": "1 Évaluer la taille actuelle de la table et son impact sur les performances ('pg_total_relation_size').",
+      "Cause racine": "Aucune politique de rétention ou de purge automatique n'a été mise en place depuis la création de la table de\nlogs.",
+      "Étapes de résolution": "1 Définir une politique de rétention adaptée au besoin métier (ex. 90 jours).\n2 Mettre en place une tâche planifiée de purge des données anciennes.\n3 Envisager le partitionnement de la table par date pour faciliter les purges futures.",
+      "Vérification post-résolution": "n Confirmer l'amélioration des performances après purge initiale (temps de requête divisé par au moins 2).",
+      "Actions préventives": "l Documenter systématiquement une politique de rétention pour toute nouvelle table à forte volumétrie.",
+      "Mots-clés": "logs · purge · rétention · partitionnement · performance"
+    }
+  },
+  {
+    "source_file": "INC-035_Conflit_de_version_de_schéma_après_déploiement_multi-instances.pdf",
+    "incident_id": "INC-035",
+    "categorie": "Base de données",
+    "sous_categorie": "Déploiement",
+    "type": "Bug",
+    "priorite": "P2",
+    "criticite": "Élevée",
+    "impact": "Élevé",
+    "urgence": "Moyenne",
+    "mots_cles": [
+      "migration",
+      "multi-instances",
+      "rolling update",
+      "schéma",
+      "déploiement"
+    ],
+    "label": "Conflit de version de schéma après déploiement multi-instances",
+    "sections": {
+      "Symptômes observés": "l Erreurs aléatoires selon l'instance sollicitée\nl Comportement incohérent entre les différentes instances applicatives",
+      "Description détaillée": "Certaines instances applicatives fonctionnent avec une version de schéma de base de données différente,\nprovoquant des erreurs aléatoires selon l'instance sollicitée par le load balancer.",
+      "Diagnostic technique": "1 Identifier les instances concernées et leur version de code déployée.",
+      "Cause racine": "Le déploiement a été effectué de manière asynchrone sur plusieurs instances, certaines n'ayant pas encore\nreçu la nouvelle version de code compatible avec la migration appliquée.",
+      "Étapes de résolution": "1 Aligner toutes les instances sur la même version de code de manière synchrone.\n2 Mettre en place une stratégie de déploiement bloquante (rolling update contrôlé) pour les futures migrations.",
+      "Vérification post-résolution": "n Confirmer un comportement homogène sur l'ensemble des instances testées.",
+      "Actions préventives": "l Documenter la procédure de déploiement multi-instances avec migration de schéma.",
+      "Mots-clés": "migration · multi-instances · rolling update · schéma · déploiement"
+    }
+  },
+  {
+    "source_file": "INC-036_Encodage_de_caractères_incorrect_affichant_des_données_illisibles.pdf",
+    "incident_id": "INC-036",
+    "categorie": "Base de données",
+    "sous_categorie": "Import de données",
+    "type": "Bug",
+    "priorite": "P4",
+    "criticite": "Faible",
+    "impact": "Faible",
+    "urgence": "Faible",
+    "mots_cles": [
+      "encodage",
+      "utf-8",
+      "csv",
+      "import",
+      "caractères spéciaux"
+    ],
+    "label": "Encodage de caractères incorrect affichant des données illisibles",
+    "sections": {
+      "Symptômes observés": "l Caractères accentués affichés sous forme de symboles incompréhensibles\nl Problème limité aux fiches produits importées récemment",
+      "Description détaillée": "Certains caractères accentués s'affichent sous forme de symboles incompréhensibles dans les fiches produits\nimportées récemment, nuisant à la lisibilité du catalogue.",
+      "Diagnostic technique": "1 Identifier l'encodage réel du fichier source ('file -i nom_fichier.csv').",
+      "Cause racine": "Le fichier d'import CSV a été encodé en Windows-1252 alors que la base de données attend un encodage\nUTF-8.",
+      "Étapes de résolution": "1 Convertir le fichier en UTF-8 avant import ('iconv -f WINDOWS-1252 -t UTF-8').\n2 Réimporter les données corrigées dans la base.",
+      "Vérification post-résolution": "n Confirmer l'affichage correct des caractères accentués sur un échantillon de fiches corrigées.",
+      "Actions préventives": "l Documenter la procédure d'import pour exiger systématiquement l'encodage UTF-8 en amont.",
+      "Mots-clés": "encodage · utf-8 · csv · import · caractères spéciaux"
+    }
+  },
+  {
+    "source_file": "INC-037_Perte_de_données_suite_à_une_suppression_accidentelle.pdf",
+    "incident_id": "INC-037",
+    "categorie": "Base de données",
+    "sous_categorie": "Sécurité des données",
+    "type": "Incident",
+    "priorite": "P1",
+    "criticite": "Critique",
+    "impact": "Élevé",
+    "urgence": "Élevée",
+    "mots_cles": [
+      "perte de données",
+      "suppression accidentelle",
+      "restauration",
+      "environnement production"
+    ],
+    "label": "Perte de données suite à une suppression accidentelle",
+    "sections": {
+      "Symptômes observés": "l Enregistrements clients manquants constatés en production\nl Aucune trace applicative expliquant la disparition des données",
+      "Description détaillée": "Un script de maintenance exécuté par erreur en production a supprimé des enregistrements clients de manière\nirréversible, exposant l'entreprise à un risque juridique et opérationnel majeur.",
+      "Diagnostic technique": "1 Arrêter immédiatement toute écriture supplémentaire sur la table concernée.\n2 Identifier la sauvegarde la plus récente précédant l'incident.",
+      "Cause racine": "Le script destiné à l'environnement de test a été exécuté par erreur sur la base de production, faute de\ndistinction claire entre les environnements de connexion.",
+      "Étapes de résolution": "1 Restaurer les données supprimées dans un environnement isolé pour vérification.\n2 Réintégrer uniquement les enregistrements perdus dans la base de production.",
+      "Vérification post-résolution": "n Confirmer la présence de 100 % des enregistrements clients restaurés par comparaison avec la sauvegarde.",
+      "Actions préventives": "l Mettre en place une confirmation explicite et une distinction visuelle entre environnements de connexion\n(prod/test).\nl Restreindre les droits d'exécution de scripts destructifs en production à un processus de validation à deux\npersonnes.",
+      "Mots-clés": "perte de données · suppression accidentelle · restauration · environnement production"
+    }
+  },
+  {
+    "source_file": "INC-038_Timeout_de_connexion_à_la_base_de_données_depuis_lapplication.pdf",
+    "incident_id": "INC-038",
+    "categorie": "Base de données",
+    "sous_categorie": "Connexions",
+    "type": "Anomalie",
+    "priorite": "P3",
+    "criticite": "Moyenne",
+    "impact": "Moyen",
+    "urgence": "Moyenne",
+    "mots_cles": [
+      "timeout",
+      "keepalive",
+      "pare-feu",
+      "connexion",
+      "base de données"
+    ],
+    "label": "Timeout de connexion à la base de données depuis l'application",
+    "sections": {
+      "Symptômes observés": "l Erreur intermittente 'connection timeout'\nl Aucun schéma horaire précis identifié",
+      "Description détaillée": "L'application affiche par intermittence une erreur 'connection timeout' lors de l'accès à la base de données,\nsans schéma horaire précis, rendant le diagnostic initial difficile.",
+      "Diagnostic technique": "1 Comparer le délai d'inactivité du pare-feu avec celui configuré côté application.",
+      "Cause racine": "Le pare-feu réseau ferme les connexions inactives après un délai plus court que le délai d'inactivité configuré\ncôté pool de connexions applicatif.",
+      "Étapes de résolution": "1 Ajuster le paramètre keepalive du pool de connexions pour rester sous le seuil du pare-feu.\n2 Configurer des paquets keepalive TCP au niveau du SGBD si supporté.",
+      "Vérification post-résolution": "n Confirmer l'absence de timeout sur une période d'observation de 24 heures.",
+      "Actions préventives": "l Documenter les paramètres réseau et applicatifs alignés dans la documentation d'architecture.",
+      "Mots-clés": "timeout · keepalive · pare-feu · connexion · base de données"
+    }
+  },
+  {
+    "source_file": "INC-039_Contrainte_dunicité_violée_après_import_massif_de_données.pdf",
+    "incident_id": "INC-039",
+    "categorie": "Base de données",
+    "sous_categorie": "Import de données",
+    "type": "Bug",
+    "priorite": "P3",
+    "criticite": "Moyenne",
+    "impact": "Moyen",
+    "urgence": "Moyenne",
+    "mots_cles": [
+      "import",
+      "contrainte unique",
+      "doublons",
+      "données clients",
+      "pipeline"
+    ],
+    "label": "Contrainte d'unicité violée après import massif de données",
+    "sections": {
+      "Symptômes observés": "l Échec de l'import mensuel à mi-parcours\nl Erreur de violation de contrainte unique sur le champ email",
+      "Description détaillée": "L'import mensuel de données clients échoue à mi-parcours avec une erreur de violation de contrainte unique\nsur le champ email, laissant l'import dans un état partiel.",
+      "Diagnostic technique": "1 Identifier les lignes en doublon dans le fichier source avant import.",
+      "Cause racine": "Le fichier source contient des doublons d'adresses email suite à un problème de dédoublonnage en amont,\ncôté système source.",
+      "Étapes de résolution": "1 Mettre en place une étape de dédoublonnage automatique dans le pipeline d'import.\n2 Relancer l'import avec le fichier nettoyé.",
+      "Vérification post-résolution": "n Confirmer que le nombre d'enregistrements importés correspond au fichier source dédoublonné.",
+      "Actions préventives": "l Alerter l'équipe source du problème de dédoublonnage récurrent et ajouter un contrôle qualité amont.",
+      "Mots-clés": "import · contrainte unique · doublons · données clients · pipeline"
+    }
+  },
+  {
+    "source_file": "INC-040_Croissance_anormale_de_la_taille_de_la_base_de_données.pdf",
+    "incident_id": "INC-040",
+    "categorie": "Base de données",
+    "sous_categorie": "Maintenance",
+    "type": "Anomalie",
+    "priorite": "P3",
+    "criticite": "Moyenne",
+    "impact": "Moyen",
+    "urgence": "Faible",
+    "mots_cles": [
+      "autovacuum",
+      "bloat",
+      "vacuum full",
+      "postgresql",
+      "stockage"
+    ],
+    "label": "Croissance anormale de la taille de la base de données",
+    "sections": {
+      "Symptômes observés": "l Taille de la base doublée en une semaine\nl Volume de données métier resté stable",
+      "Description détaillée": "La taille de la base de données a doublé en une semaine sans augmentation correspondante du volume de\ndonnées métier, ce qui augmente les coûts de stockage et les temps de sauvegarde.",
+      "Diagnostic technique": "1 Identifier les tables les plus volumineuses et leur ratio de bloat ('pg_stat_user_tables').\n2 Vérifier la configuration autovacuum de la table concernée.",
+      "Cause racine": "L'autovacuum de PostgreSQL est désactivé sur une table à forte volumétrie de mises à jour, provoquant une\naccumulation de tuples morts (bloat).",
+      "Étapes de résolution": "1 Réactiver l'autovacuum ou lancer un VACUUM FULL en heure creuse.\n2 Surveiller l'évolution de la taille de la base après intervention.",
+      "Vérification post-résolution": "n Confirmer une réduction significative de la taille de la table concernée après VACUUM FULL.",
+      "Actions préventives": "l Ajuster les seuils autovacuum pour un déclenchement plus fréquent sur les tables à forte activité.",
+      "Mots-clés": "autovacuum · bloat · vacuum full · postgresql · stockage"
+    }
+  }
+]

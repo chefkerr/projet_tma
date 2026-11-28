@@ -1,0 +1,43 @@
+:root {
+  /* --- Couleurs --- */
+  --purple: #5F259F;
+  --purple-dark: #3D1868;
+  --purple-soft: #F1ECFA;
+  --green: #6CB33F;
+  --green-soft: #EAF5E2;
+
+  --bg: #F7F7FA;
+  --surface: #FFFFFF;
+  --surface-raised: #FCFCFE;
+  --border: #E5E3ED;
+  --border-strong: #D2CEDD;
+
+  --text: #201D2B;
+  --text-muted: #6E6A7C;
+  --text-faint: #9C98A8;
+
+  --danger: #B3261E;
+  --danger-soft: #FBEAE9;
+  --warning: #9A5B00;
+  --warning-soft: #FDF1DD;
+  --success: #2B6B3D;
+
+  --p1: #B3261E;
+  --p2: #C6631A;
+  --p3: #9A7B00;
+  --p4: #2B6B3D;
+
+  /* --- Typographie --- */
+  --font-display: "Sora", "Segoe UI", sans-serif;
+  --font-body: "Inter", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  /* --- Espacement / forme --- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgba(32, 29, 43, 0.06);
+  --shadow-md: 0 4px 16px rgba(32, 29, 43, 0.08);
+
+  --sidebar-width: 280px;
+}

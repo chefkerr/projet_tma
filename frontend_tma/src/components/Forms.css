@@ -1,0 +1,388 @@
+/* --- Formulaire --- */
+.incident-form {
+  padding: 1.6rem;
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.1rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.form-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.form-hint {
+  font-size: 0.72rem;
+  color: var(--text-faint);
+  margin-top: -0.2rem;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.7rem;
+  font-size: 0.88rem;
+  font-family: inherit;
+  color: var(--text);
+  background: var(--surface);
+  resize: vertical;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  outline: none;
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px var(--purple-soft);
+}
+
+.success-banner {
+  background: var(--green-soft);
+  color: var(--success);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1.1rem;
+  font-size: 0.88rem;
+  margin-bottom: 1rem;
+}
+
+/* --- Validation admin --- */
+.tabs {
+  display: flex;
+  gap: 0.3rem;
+  margin-bottom: 1.2rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.tab {
+  background: none;
+  border: none;
+  padding: 0.6rem 1rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.tab.active {
+  color: var(--purple);
+  border-bottom-color: var(--purple);
+}
+
+.incident-review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  max-width: 900px;
+}
+
+.incident-review-card {
+  overflow: hidden;
+}
+
+.incident-review-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.1rem;
+  cursor: pointer;
+}
+
+.incident-review-header:hover {
+  background: var(--surface-raised);
+}
+
+.incident-review-id {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--purple-dark);
+  margin: 0 0.6rem;
+  font-size: 0.85rem;
+}
+
+.incident-review-label {
+  font-size: 0.88rem;
+}
+
+.incident-review-cat {
+  font-size: 0.78rem;
+  color: var(--text-faint);
+}
+
+.incident-review-body {
+  padding: 0 1.1rem 1.1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.86rem;
+  color: var(--text);
+}
+
+.incident-review-body p {
+  margin: 0.7rem 0 0.2rem;
+}
+
+.incident-review-body pre {
+  white-space: pre-wrap;
+  font-family: inherit;
+  background: var(--surface-raised);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.8rem;
+  margin: 0.3rem 0;
+}
+
+.review-actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.rejection-reason {
+  color: var(--danger);
+}
+
+.statut-info-valide {
+  color: var(--success);
+  font-weight: 500;
+}
+
+.statut-info-attente {
+  color: var(--warning);
+  font-style: italic;
+}
+
+/* --- Tableau de bord (Monitoring) --- */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-bottom: 0.6rem;
+}
+
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.2rem 1.3rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.kpi-value {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 600;
+  color: var(--purple-dark);
+}
+
+.kpi-success .kpi-value { color: var(--success); }
+.kpi-warning .kpi-value { color: var(--warning); }
+
+.kpi-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+
+.kpi-note {
+  font-size: 0.78rem;
+  color: var(--text-faint);
+  font-style: italic;
+  max-width: 700px;
+  margin: 0 0 1.8rem;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  margin: 1.8rem 0 0.8rem;
+}
+
+.model-comparison-card {
+  padding: 0.4rem 1rem;
+  overflow-x: auto;
+}
+
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.stats-table th {
+  text-align: left;
+  padding: 0.7rem 0.6rem;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-faint);
+  border-bottom: 1px solid var(--border);
+}
+
+.stats-table td {
+  padding: 0.65rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+
+.stats-model-name {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--purple-dark);
+}
+
+.bar-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 160px;
+}
+
+.bar-track {
+  flex: 1;
+  height: 8px;
+  background: var(--surface-raised);
+  border-radius: 999px;
+  overflow: hidden;
+  max-width: 140px;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.bar-purple { background: var(--purple); }
+.bar-green { background: var(--green); }
+
+/* --- Login --- */
+.login-shell {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: #EDEAF6;
+}
+
+.login-canvas {
+  width: 100%;
+  height: 100%;
+  max-width: 1400px;
+  border-radius: 24px;
+  overflow: hidden;
+  display: flex;
+  box-shadow: 0 30px 80px rgba(61, 24, 104, 0.25), 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.login-photo-panel {
+  flex: 1.4;
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 3.5rem;
+  background-image:
+    linear-gradient(120deg, rgba(30, 12, 56, 0.82) 0%, rgba(32, 29, 43, 0.4) 45%, rgba(10, 9, 14, 0.65) 100%),
+    url("/images/glass_buildings_view_from_street_e9208dec5f.webp");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.login-tagline {
+  color: white;
+  max-width: 460px;
+}
+
+.login-tagline-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 1.1rem;
+}
+
+.login-tagline-title {
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0 0 1.1rem;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+}
+
+.login-tagline-sub {
+  font-size: 1rem;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.82);
+  margin: 0;
+}
+
+.login-form-panel {
+  flex-shrink: 0;
+  width: 440px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.1rem;
+  padding: 3rem 3.5rem;
+}
+
+.login-logo {
+  width: 140px;
+  height: auto;
+  border-radius: 10px;
+  margin-bottom: 0.3rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.login-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.3rem;
+  color: var(--text);
+}
+
+.login-subtitle {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: -0.7rem;
+}
+
+@media (max-width: 860px) {
+  .login-canvas {
+    flex-direction: column;
+    height: auto;
+    max-height: 95vh;
+    overflow-y: auto;
+  }
+  .login-photo-panel {
+    min-height: 260px;
+    padding: 2rem;
+  }
+  .login-tagline-title {
+    font-size: 1.6rem;
+  }
+  .login-form-panel {
+    width: 100%;
+    padding: 2.5rem 2rem;
+  }
+}

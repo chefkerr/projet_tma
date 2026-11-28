@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "projet_tma/tma_config/wsgi.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{frontend_tma/**,rag_pipeline_updates/source_pdfs/**,rag_pipeline_updates/data/**,rag_pipeline_updates/chroma_db/**,**/venv/**,**/.venv/**,**/*.sqlite3,**/__pycache__/**}"
+    }
+  }
+}

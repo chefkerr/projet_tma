@@ -1,0 +1,171 @@
+cd D:\abderrahmane\studing\s8\pfa\projet\frontend_tma
+npm install
+npm run dev
+
+$env:RAG_PIPELINE_DIR = "D:\abderrahmane\studing\s8\pfa\projet\rag_pipeline_updates"
+python manage.py runserver
+
+.\venv\Scripts\Activate.ps1
+
+llama3.2:1b
+llama3:8b
+
+cd D:\abderrahmane\studing\s8\pfa\src\rag_pipeline\rag_pipeline
+.\venv\Scripts\activate
+
+
+Web / Applicatif
+les clients n'arrivent plus à payer, la page de paiement plante avec une erreur JavaScript
+→ Devrait retrouver INC-009 (erreur JS bloquante sur la page de paiement, criticité critique)
+
+Base de données
+les clients reçoivent deux fois le même email de confirmation de commande
+→ Piège intéressant : proche d'INC-008 (emails non envoyés) mais sur un symptôme inverse (doublon, pas absence) — bon test pour voir si le système fait la nuance ou se contente de matcher sur "email"
+l'import mensuel des clients s'arrête en plein milieu avec une erreur de doublon
+→ Devrait retrouver INC-039 (contrainte d'unicité violée, doublons d'emails)
+
+-------
+le navigateur affiche un avertissement de sécurité en accédant au site depuis ce matin
+→ Devrait retrouver INC-017 (certificat SSL expiré)
+
+Infrastructure
+un utilisateur n'arrive plus à téléverser un fichier de plus de 5 Mo
+→ Devrait retrouver INC-006 (upload bloqué par la config Nginx)
+
+le serveur a redémarré tout seul cette nuit et le disque est presque plein
+→ Devrait retrouver INC-016 (espace disque saturé)
+
+
+-------
+Formulaire 1 — Infrastructure
+
+Titre de l'incident
+
+Certificat SSL du serveur de messagerie interne expiré sans alerte
+
+Catégorie
+
+Infrastructure
+
+Sous-catégorie
+
+Sécurité / Certificats
+
+Criticité
+
+Élevée
+
+Environnement
+
+Production
+
+Mots-clés (séparés par des virgules)
+
+ssl, certificat, messagerie, smtp, expiration, sécurité
+
+Symptômes observés (un par ligne)
+
+Avertissement de sécurité lors de la connexion au serveur de messagerie interne
+Échec d'envoi des emails automatiques depuis les applications internes
+
+Description détaillée
+
+Depuis ce matin, le serveur de messagerie interne (relais SMTP) refuse les connexions chiffrées de plusieurs applications internes, provoquant l'échec silencieux de l'envoi de notifications automatiques (factures, alertes système).
+
+Étapes de diagnostic technique (une par ligne)
+
+Vérifier la date d'expiration du certificat SSL du serveur SMTP interne
+Consulter les logs du service de messagerie pour confirmer les rejets de connexion
+Identifier si un renouvellement automatique était censé être configuré
+
+Cause racine
+
+Le certificat SSL du serveur de messagerie interne a expiré car son renouvellement automatique n'avait jamais été configuré, contrairement aux serveurs web publics qui en disposent déjà.
+
+Étapes de résolution (une par ligne)
+
+Générer et installer un nouveau certificat SSL valide pour le serveur SMTP
+Redémarrer le service de messagerie interne
+Renvoyer manuellement les notifications échouées depuis la file d'attente
+
+Vérification post-résolution (une par ligne)
+
+Confirmer l'absence de nouveaux échecs de connexion chiffrée pendant 24 heures
+Vérifier la bonne réception des notifications automatiques par les destinataires
+
+Actions préventives (une par ligne)
+
+Étendre le renouvellement automatique de certificat à tous les serveurs internes, pas seulement les serveurs publics
+Ajouter une alerte de supervision 30 jours avant l'expiration de tout certificat SSL interne
+
+-------------------------------------------------------------------------------------------------
+Formulaire 2 — Base de données
+
+Titre de l'incident
+
+Requête de reporting mensuel provoque un verrouillage prolongé de la table commandes
+
+Catégorie
+
+Base de données
+
+Sous-catégorie
+
+Performance / Concurrence
+
+Criticité
+
+Moyenne
+
+Environnement
+
+Production
+
+Mots-clés (séparés par des virgules)
+
+verrou, lock, reporting, commandes, performance, requête
+
+Symptômes observés (un par ligne)
+
+Lenteur généralisée de l'application de vente en ligne chaque début de mois
+Timeouts occasionnels lors de la validation des commandes clients
+
+Description détaillée
+
+Chaque début de mois, au moment où le rapport de ventes mensuel s'exécute, la table des commandes reste verrouillée pendant plusieurs minutes, ralentissant fortement les nouvelles commandes clients en cours de traitement.
+
+Étapes de diagnostic technique (une par ligne)
+
+Identifier la requête de reporting en cours via les verrous actifs de la base
+Mesurer la durée du verrou et son impact sur les requêtes concurrentes
+Vérifier si la requête de reporting utilise un accès en lecture bloquant
+
+Cause racine
+
+La requête de génération du rapport mensuel effectue une lecture complète de la table commandes sans isolation appropriée, verrouillant les lignes en cours de mise à jour par les nouvelles commandes.
+
+Étapes de résolution (une par ligne)
+
+Exécuter la requête de reporting avec un niveau d'isolation en lecture seule non bloquant
+Planifier l'exécution du rapport en dehors des heures de forte activité commerciale
+Ajouter un index couvrant pour réduire le temps de lecture de la requête
+
+Vérification post-résolution (une par ligne)
+
+Confirmer l'absence de ralentissement des commandes pendant l'exécution du rapport suivant
+Mesurer la nouvelle durée d'exécution du rapport de reporting
+
+Actions préventives (une par ligne)
+
+Documenter une politique d'exécution des requêtes de reporting lourdes en heures creuses
+Mettre en place une réplique de lecture dédiée aux rapports pour ne plus impacter la production
+
+
+les emails automatiques ne partent plus depuis ce matin, on a un avertissement de sécurité sur le serveur de messagerie
+le site de vente est très lent en ce moment, surtout au moment de valider une commande
+
+« Le rapprochement bancaire ne passe plus depuis ce matin »
+« Les montants en dollars sont faux dans la balance de clôture »
+« La banque a rejeté tous nos virements fournisseurs »
+« Un fournisseur dit qu'on l'a payé deux fois »
+« Le grand livre met une éternité à sortir »
